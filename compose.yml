@@ -1,0 +1,31 @@
+---
+name: 'winapps'
+volumes:
+  data:
+services:
+  windows:
+    image: ghcr.io/dockur/windows:latest
+    environment:
+      VERSION: '11'
+      RAM_SIZE: '4G'
+      CPU_CORES: '4'
+      DISK_SIZE: '64G'
+      HOME: '${HOME}'
+    ports:
+      - 8006:8006 # vnc
+      - 3389:3389/tcp # rdp
+      - 3389:3389/udp # rdp
+    cap_add:
+      - NET_ADMIN
+    stop_grace_period: 120s
+    restart: on-failure
+    volumes:
+      - data:/storage
+      - ${HOME}:/shared
+      - ./oem:/oem
+    devices:
+      - /dev/kvm # Enable KVM.
+      - /dev/net/tun # Enable tuntap
+    group_add:
+      - keep-groups
+
